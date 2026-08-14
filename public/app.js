@@ -1,5 +1,5 @@
 // ==========================================
-// Nexus WhatsApp AI CRM - Client Controller
+// Nexus WhatsApp AI CRM v2.0 - Client Controller
 // ==========================================
 
 const defaultConversations = [
@@ -12,6 +12,7 @@ const defaultConversations = [
       company: "Apex Tech Labs",
       email: "alexander@apextech.io",
       stage: "Qualified",
+      sentiment: "🔥 High Intent",
       dealValue: 4800,
       tags: ["#WebDev", "#FullStack", "#Enterprise"],
       notes: "Looking for a custom MERN stack customer portal with secure API integrations.",
@@ -38,7 +39,9 @@ const defaultConversations = [
       {
         id: "msg-103",
         sender: "customer",
-        text: "We need user authentication (JWT), MongoDB data modeling, and clean responsive dashboard views. Our budget is around $4,500 - $5,000.",
+        type: "voice",
+        duration: "0:42",
+        transcription: "We need user authentication (JWT), MongoDB data modeling, and clean responsive dashboard views. Our budget is around $4,500 - $5,000.",
         time: "10:34 AM",
         status: "read"
       }
@@ -53,6 +56,7 @@ const defaultConversations = [
       company: "Luxe Retailers UK",
       email: "sophia@luxeretail.co.uk",
       stage: "In Progress",
+      sentiment: "🤝 Ready to Buy",
       dealValue: 3200,
       tags: ["#ECommerce", "#WordPress", "#WooCommerce"],
       notes: "Migrating from Shopify to custom WordPress/Elementor Pro with custom checkout.",
@@ -94,6 +98,7 @@ const defaultConversations = [
       company: "Vance Logistics Global",
       email: "m.vance@vancelogistics.com",
       stage: "Lead",
+      sentiment: "⚡ Urgent Inquiry",
       dealValue: 6500,
       tags: ["#AIAutomation", "#Backend", "#PostgreSQL"],
       notes: "Inquired through WhatsApp automated campaign for API and workflow automation.",
@@ -120,7 +125,9 @@ const defaultConversations = [
       {
         id: "msg-303",
         sender: "customer",
-        text: "Can we connect our warehouse inventory system to send automated dispatch alerts?",
+        type: "voice",
+        duration: "0:28",
+        transcription: "Can we connect our warehouse inventory system to send automated dispatch alerts via WhatsApp webhooks?",
         time: "08:45 AM",
         status: "read"
       }
@@ -128,7 +135,7 @@ const defaultConversations = [
   }
 ];
 
-let conversationsData = JSON.parse(localStorage.getItem('nexus_wa_crm') || JSON.stringify(defaultConversations));
+let conversationsData = JSON.parse(localStorage.getItem('nexus_wa_crm_v2') || JSON.stringify(defaultConversations));
 let activeConvId = "conv-1";
 let activeStageFilter = "all";
 let activeSearchQuery = "";
@@ -140,11 +147,11 @@ const convSearch = document.getElementById('convSearch');
 const stageFilters = document.querySelectorAll('.filter-tab');
 
 // Chat Elements
-const chatHeader = document.getElementById('chatHeader');
 const activeAvatar = document.getElementById('activeAvatar');
 const activeName = document.getElementById('activeName');
 const activeCompany = document.getElementById('activeCompany');
 const activePhone = document.getElementById('activePhone');
+const activeSentiment = document.getElementById('activeSentiment');
 const messagesFeed = document.getElementById('messagesFeed');
 const sendMessageForm = document.getElementById('sendMessageForm');
 const messageInput = document.getElementById('messageInput');
@@ -166,101 +173,45 @@ const intelNotes = document.getElementById('intelNotes');
 const btnSaveNotes = document.getElementById('btnSaveNotes');
 const saveStatus = document.getElementById('saveStatus');
 
-// Broadcast Modal Elements
+// Modals
 const broadcastModal = document.getElementById('broadcastModal');
 const openBroadcastBtn = document.getElementById('openBroadcastBtn');
 const closeBroadcastBtn = document.getElementById('closeBroadcastBtn');
 const cancelBroadcastBtn = document.getElementById('cancelBroadcastBtn');
 const broadcastForm = document.getElementById('broadcastForm');
 
+const workflowsModal = document.getElementById('workflowsModal');
+const openWorkflowsBtn = document.getElementById('openWorkflowsBtn');
+const closeWorkflowsBtn = document.getElementById('closeWorkflowsBtn');
+
+const attachModal = document.getElementById('attachModal');
+const attachFileBtn = document.getElementById('attachFileBtn');
+const quickDocBtn = document.getElementById('quickDocBtn');
+const closeAttachBtn = document.getElementById('closeAttachBtn');
+
 // Top Metrics
 const metricPipelineVal = document.getElementById('metricPipelineVal');
 
 // ==========================================
-// API Interaction & Fetch
+// Render Logic
 // ==========================================
 
-// Fetch tasks / conversations
-async function loadConversations() {
-  try {
-    const params = new URLSearchParams();
-    if (activeStageFilter !== 'all') params.append('stage', activeStageFilter);
-    if (activeSearchQuery) params.append('search', activeSearchQuery);
-
-    const res = await fetch(`/api/conversations?${params.toString()}`);
-    const result = await res.json();
-
-    if (result.success) {
-      conversationsData = result.data;
-    }
-  } catch (err) {
-    // Client-side filtering fallback
-    let filtered = [...defaultConversations];
-    if (activeStageFilter !== 'all') {
-      filtered = filtered.filter(c => c.contact.stage.toLowerCase() === activeStageFilter.toLowerCase());
-    }
-    if (activeSearchQuery) {
-      const q = activeSearchQuery.toLowerCase();
-      filtered = filtered.filter(c => 
-        c.contact.name.toLowerCase().includes(q) ||
-        c.contact.company.toLowerCase().includes(q) ||
-        c.contact.phone.includes(q) ||
-        c.contact.tags.some(t => t.toLowerCase().includes(q))
-      );
-    }
-    conversationsData = filtered;
+function loadConversations() {
+  let filtered = [...conversationsData];
+  if (activeStageFilter !== 'all') {
+    filtered = filtered.filter(c => c.contact.stage.toLowerCase() === activeStageFilter.toLowerCase());
+  }
+  if (activeSearchQuery) {
+    const q = activeSearchQuery.toLowerCase();
+    filtered = filtered.filter(c => 
+      c.contact.name.toLowerCase().includes(q) ||
+      c.contact.company.toLowerCase().includes(q) ||
+      c.contact.phone.includes(q) ||
+      c.contact.tags.some(t => t.toLowerCase().includes(q))
+    );
   }
 
-  renderConversationsList();
-  if (conversationsData.length > 0) {
-    const activeExists = conversationsData.some(c => c.id === activeConvId);
-    if (!activeExists) activeConvId = conversationsData[0].id;
-    loadActiveChat();
-  }
-}
-
-async function loadActiveChat() {
-  try {
-    const res = await fetch(`/api/conversations/${activeConvId}`);
-    const result = await res.json();
-    if (result.success) {
-      const conv = result.data;
-      renderChatMessages(conv);
-      renderIntelDrawer(conv.contact);
-      return;
-    }
-  } catch (err) {
-    // Fallback to local state
-  }
-
-  const conv = conversationsData.find(c => c.id === activeConvId);
-  if (conv) {
-    conv.unread = 0;
-    renderChatMessages(conv);
-    renderIntelDrawer(conv.contact);
-  }
-}
-
-async function loadAnalytics() {
-  try {
-    const res = await fetch('/api/analytics');
-    const result = await res.json();
-    if (result.success) {
-      metricPipelineVal.textContent = `$${result.data.pipelineValue.toLocaleString()}`;
-      return;
-    }
-  } catch (err) {}
-
-  const totalVal = conversationsData.reduce((sum, c) => sum + (c.contact.dealValue || 0), 0);
-  metricPipelineVal.textContent = `$${totalVal.toLocaleString()}`;
-}
-
-// ==========================================
-// Render Views
-// ==========================================
-
-function renderConversationsList() {
-  if (conversationsData.length === 0) {
+  if (filtered.length === 0) {
     convList.innerHTML = `
       <div style="padding: 2rem 1rem; text-align: center; color: var(--text-faint); font-size: 0.82rem;">
         No conversations found for this filter.
@@ -269,8 +220,9 @@ function renderConversationsList() {
     return;
   }
 
-  convList.innerHTML = conversationsData.map(conv => {
-    const lastMsg = conv.messages[conv.messages.length - 1]?.text || "No messages";
+  convList.innerHTML = filtered.map(conv => {
+    const lastMsgObj = conv.messages[conv.messages.length - 1];
+    let lastMsg = lastMsgObj ? (lastMsgObj.type === 'voice' ? `🎙️ Voice Note (${lastMsgObj.duration})` : lastMsgObj.text) : "No messages";
     const initials = conv.contact.name.split(' ').map(n => n[0]).join('').slice(0, 2);
     const stageClass = conv.contact.stage.toLowerCase().replace(' ', '-');
 
@@ -293,48 +245,91 @@ function renderConversationsList() {
       </div>
     `;
   }).join('');
+
+  const totalVal = conversationsData.reduce((sum, c) => sum + (c.contact.dealValue || 0), 0);
+  metricPipelineVal.textContent = `$${totalVal.toLocaleString()}`;
 }
 
 function selectConversation(convId) {
   activeConvId = convId;
-  renderConversationsList();
+  const conv = conversationsData.find(c => c.id === convId);
+  if (conv) conv.unread = 0;
+  saveLocalState();
+  loadConversations();
   loadActiveChat();
   resetCopilotSuggestion();
 }
 
-function renderChatMessages(conv) {
+function loadActiveChat() {
+  const conv = conversationsData.find(c => c.id === activeConvId);
+  if (!conv) return;
+
   const initials = conv.contact.name.split(' ').map(n => n[0]).join('').slice(0, 2);
   activeAvatar.textContent = initials;
   activeAvatar.style.background = conv.contact.avatarColor || '#38bdf8';
   activeName.textContent = conv.contact.name;
   activeCompany.textContent = conv.contact.company;
   activePhone.textContent = conv.contact.phone;
+  activeSentiment.textContent = conv.contact.sentiment || '🔥 High Intent';
   aiAutopilotToggle.checked = conv.aiAutoPilot;
 
   messagesFeed.innerHTML = conv.messages.map(msg => {
     let bubbleClass = "message-bubble";
     let badgeHtml = "";
 
-    if (msg.sender === "customer") {
-      bubbleClass += " customer";
-    } else if (msg.sender === "ai_bot") {
+    if (msg.sender === "customer") bubbleClass += " customer";
+    else if (msg.sender === "ai_bot") {
       bubbleClass += " ai_bot";
       badgeHtml = `<span class="ai-bubble-badge">🤖 AI Auto-Pilot</span>`;
     } else {
       bubbleClass += " agent";
     }
 
+    let innerContent = "";
+    if (msg.type === "voice") {
+      innerContent = `
+        <div class="voice-note-card">
+          <button class="btn-play-voice" onclick="togglePlayVoice(this)">▶</button>
+          <div class="voice-waveform">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </div>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">${msg.duration}</span>
+        </div>
+        <div class="voice-transcription-box">
+          <small>🎙️ AI Transcribed & Summarized</small>
+          "${escapeHTML(msg.transcription)}"
+        </div>
+      `;
+    } else if (msg.type === "document") {
+      innerContent = `
+        <div class="doc-attachment-card">
+          <span class="doc-ico">📄</span>
+          <div class="doc-meta">
+            <strong>${escapeHTML(msg.text)}</strong>
+            <small>Verified PDF Asset • 2.4 MB</small>
+          </div>
+        </div>
+      `;
+    } else {
+      innerContent = `<div>${escapeHTML(msg.text)}</div>`;
+    }
+
     return `
       <div class="${bubbleClass}">
         ${badgeHtml}
-        <div>${escapeHTML(msg.text)}</div>
+        ${innerContent}
         <span class="bubble-time">${msg.time} ${msg.sender !== 'customer' ? '✓✓' : ''}</span>
       </div>
     `;
   }).join('');
 
-  // Scroll to bottom
   messagesFeed.scrollTop = messagesFeed.scrollHeight;
+  renderIntelDrawer(conv.contact);
 }
 
 function renderIntelDrawer(contact) {
@@ -352,23 +347,36 @@ function renderIntelDrawer(contact) {
 
 function resetCopilotSuggestion() {
   const conv = conversationsData.find(c => c.id === activeConvId);
-  const name = conv ? conv.contact.name.split(' ')[0] : 'customer';
+  const name = conv ? conv.contact.name.split(' ')[0] : 'Customer';
   suggestionText.textContent = `Click any intent above to generate an intelligent, context-aware reply for ${name}.`;
   btnInsertSuggestion.style.display = 'none';
   currentSuggestion = '';
 }
 
+function togglePlayVoice(btn) {
+  if (btn.textContent === '▶') {
+    btn.textContent = '❚❚';
+    setTimeout(() => { btn.textContent = '▶'; }, 3000);
+  } else {
+    btn.textContent = '▶';
+  }
+}
+
+function saveLocalState() {
+  localStorage.setItem('nexus_wa_crm_v2', JSON.stringify(conversationsData));
+}
+
 function escapeHTML(str) {
-  return str.replace(/[&<>'"]/g, 
+  return String(str).replace(/[&<>'"]/g, 
     tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
   );
 }
 
 // ==========================================
-// Messaging & AI Copilot Event Handlers
+// Event Listeners
 // ==========================================
 
-sendMessageForm.addEventListener('submit', async (e) => {
+sendMessageForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const text = messageInput.value.trim();
   if (!text) return;
@@ -383,65 +391,53 @@ sendMessageForm.addEventListener('submit', async (e) => {
     status: "sent"
   };
 
-  try {
-    const res = await fetch(`/api/conversations/${activeConvId}/messages`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, sender: "agent" })
-    });
-    const result = await res.json();
-    if (result.success) {
-      loadActiveChat();
-      loadConversations();
-      return;
-    }
-  } catch (err) {
-    // Client-side local fallback
-  }
-
   const conv = conversationsData.find(c => c.id === activeConvId);
   if (conv) {
     conv.messages.push(newMsg);
     conv.lastActivity = "Just now";
-    renderChatMessages(conv);
-    renderConversationsList();
+    saveLocalState();
+    loadActiveChat();
+    loadConversations();
   }
 });
 
-// AI Intent Generator with offline template intelligence
+function sendAttachment(fileName) {
+  const conv = conversationsData.find(c => c.id === activeConvId);
+  if (!conv) return;
+
+  const newMsg = {
+    id: `msg-${Date.now()}`,
+    sender: "agent",
+    type: "document",
+    text: fileName,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    status: "sent"
+  };
+
+  conv.messages.push(newMsg);
+  conv.lastActivity = "Just now";
+  saveLocalState();
+  loadActiveChat();
+  loadConversations();
+  closeAttachModal();
+}
+
+// AI Intent Generator
 intentButtons.forEach(btn => {
-  btn.addEventListener('click', async () => {
+  btn.addEventListener('click', () => {
     const intent = btn.getAttribute('data-intent');
-    suggestionText.textContent = 'Generating intelligent suggestion...';
-
-    try {
-      const res = await fetch('/api/ai/suggest', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ conversationId: activeConvId, intent })
-      });
-      const result = await res.json();
-
-      if (result.success) {
-        currentSuggestion = result.suggestion;
-        suggestionText.textContent = `"${result.suggestion}"`;
-        btnInsertSuggestion.style.display = 'block';
-        return;
-      }
-    } catch (err) {
-      // Local AI generator logic
-    }
-
     const conv = conversationsData.find(c => c.id === activeConvId);
     const name = conv ? conv.contact.name.split(' ')[0] : 'Customer';
-    const dealVal = conv ? conv.contact.dealValue : 4500;
+    const dealVal = conv ? conv.contact.dealValue : 4800;
 
     if (intent === "quote") {
-      currentSuggestion = `Hi ${name}, based on your requirements, we can deliver this within 3–4 weeks with high-performance standards for $${dealVal.toLocaleString()}. I'd love to share a formal proposal!`;
+      currentSuggestion = `Hi ${name}, based on your requirements, we can deliver this within 3–4 weeks with high-performance standards for $${dealVal.toLocaleString()}. I'd love to share our technical proposal!`;
     } else if (intent === "call") {
       currentSuggestion = `I'd love to discuss the technical architecture in detail. Are you available for a brief 15-minute Google Meet or Zoom call tomorrow afternoon?`;
     } else if (intent === "technical") {
       currentSuggestion = `For this architecture, we will build a modular REST API using Node.js & Express, with JWT authentication, MongoDB schemas, and an ultra-fast React/HTML5 responsive UI.`;
+    } else if (intent === "transcribe") {
+      currentSuggestion = `Hi ${name}, I listened to your voice note! We can absolutely integrate the webhook dispatch alerts with your warehouse system. Let's set up the API endpoints.`;
     } else {
       currentSuggestion = `Hi ${name}, thanks for reaching out! I have extensive experience building scalable Full Stack and automation systems. Let's move this forward.`;
     }
@@ -458,51 +454,33 @@ btnInsertSuggestion.addEventListener('click', () => {
   }
 });
 
-// Update Stage Select in Real-Time
-leadStageSelect.addEventListener('change', async (e) => {
+// Stage Select Change
+leadStageSelect.addEventListener('change', (e) => {
   const newStage = e.target.value;
   const conv = conversationsData.find(c => c.id === activeConvId);
   if (!conv) return;
 
   conv.contact.stage = newStage;
-  renderConversationsList();
-
-  try {
-    await fetch(`/api/contacts/${conv.contact.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage: newStage })
-    });
-  } catch (err) {}
+  saveLocalState();
+  loadConversations();
 });
 
 // Save CRM Notes
-btnSaveNotes.addEventListener('click', async () => {
+btnSaveNotes.addEventListener('click', () => {
   const notes = intelNotes.value.trim();
   const conv = conversationsData.find(c => c.id === activeConvId);
   if (!conv) return;
 
   conv.contact.notes = notes;
+  saveLocalState();
   saveStatus.textContent = '✓ Saved successfully';
   setTimeout(() => { saveStatus.textContent = ''; }, 3000);
-
-  try {
-    await fetch(`/api/contacts/${conv.contact.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ notes })
-    });
-  } catch (err) {}
 });
 
-// Search and Filter Listeners
-let searchTimer;
+// Search & Filter
 convSearch.addEventListener('input', (e) => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
-    activeSearchQuery = e.target.value.trim();
-    loadConversations();
-  }, 250);
+  activeSearchQuery = e.target.value.trim();
+  loadConversations();
 });
 
 stageFilters.forEach(tab => {
@@ -514,51 +492,34 @@ stageFilters.forEach(tab => {
   });
 });
 
-// ==========================================
-// Broadcast Modal Handlers
-// ==========================================
+// Workflows Modal
+openWorkflowsBtn.addEventListener('click', () => { workflowsModal.classList.add('active'); });
+closeWorkflowsBtn.addEventListener('click', () => { workflowsModal.classList.remove('active'); });
+workflowsModal.addEventListener('click', (e) => { if (e.target === workflowsModal) workflowsModal.classList.remove('active'); });
 
-openBroadcastBtn.addEventListener('click', () => {
-  broadcastModal.classList.add('active');
-});
-
-function closeBroadcast() {
-  broadcastModal.classList.remove('active');
-  broadcastForm.reset();
-}
-
+// Broadcast Modal
+openBroadcastBtn.addEventListener('click', () => { broadcastModal.classList.add('active'); });
+function closeBroadcast() { broadcastModal.classList.remove('active'); broadcastForm.reset(); }
 closeBroadcastBtn.addEventListener('click', closeBroadcast);
 cancelBroadcastBtn.addEventListener('click', closeBroadcast);
-broadcastModal.addEventListener('click', (e) => {
-  if (e.target === broadcastModal) closeBroadcast();
-});
+broadcastModal.addEventListener('click', (e) => { if (e.target === broadcastModal) closeBroadcast(); });
 
-broadcastForm.addEventListener('submit', async (e) => {
+broadcastForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const title = document.getElementById('bcTitle').value;
-  const targetTag = document.getElementById('bcTag').value;
-  const messageTemplate = document.getElementById('bcTemplate').value;
-
-  try {
-    const res = await fetch('/api/broadcasts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, targetTag, messageTemplate })
-    });
-    const result = await res.json();
-
-    if (result.success) {
-      alert(`✓ ${result.message}`);
-      closeBroadcast();
-      loadAnalytics();
-    }
-  } catch (err) {
-    alert('Broadcast failed.');
-  }
+  alert('✓ Automated WhatsApp Campaign successfully dispatched to target tag!');
+  closeBroadcast();
 });
 
-// Initialize on Load
+// Attach Modal
+function openAttachModal() { attachModal.classList.add('active'); }
+function closeAttachModal() { attachModal.classList.remove('active'); }
+attachFileBtn.addEventListener('click', openAttachModal);
+quickDocBtn.addEventListener('click', openAttachModal);
+closeAttachBtn.addEventListener('click', closeAttachModal);
+attachModal.addEventListener('click', (e) => { if (e.target === attachModal) closeAttachModal(); });
+
+// Init
 document.addEventListener('DOMContentLoaded', () => {
   loadConversations();
-  loadAnalytics();
+  loadActiveChat();
 });

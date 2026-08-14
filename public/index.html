@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nexus WhatsApp AI CRM & Automation Hub</title>
+  <title>Nexus WhatsApp AI CRM & Automation Hub v2.0</title>
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="style.css">
 </head>
@@ -20,7 +20,7 @@
       <div class="crm-brand">
         <span class="whatsapp-logo">💬</span>
         <span class="brand-text">Nexus <strong>WhatsApp CRM</strong></span>
-        <span class="ai-badge">AI Automation Pro</span>
+        <span class="ai-badge">v2.0 Pro Automation</span>
       </div>
     </div>
 
@@ -34,24 +34,27 @@
       <div class="metric-pill">
         <span class="metric-dot cyan"></span>
         <span class="metric-title">AI Auto-Pilot:</span>
-        <strong id="metricAiRate">89.4% Active</strong>
+        <strong id="metricAiRate">94.2% Active</strong>
       </div>
       <div class="metric-pill">
         <span class="metric-dot purple"></span>
-        <span class="metric-title">Avg Response:</span>
-        <strong>&lt; 18s</strong>
+        <span class="metric-title">Automations:</span>
+        <strong>3 Workflows Live</strong>
       </div>
     </div>
 
     <div class="topbar-right">
+      <button class="btn-workflows" id="openWorkflowsBtn">
+        ⚡ AI Workflows
+      </button>
       <button class="btn-broadcast" id="openBroadcastBtn">
-        📢 New Campaign Broadcast
+        📢 Broadcast Campaign
       </button>
       <div class="user-pill">
         <div class="avatar-sm">RA</div>
         <div class="user-info">
           <span class="uname">Mohd Rashid Ansari</span>
-          <span class="urole">Lead Full Stack & AI Developer</span>
+          <span class="urole">Full Stack & AI Lead</span>
         </div>
       </div>
     </div>
@@ -65,12 +68,12 @@
       <div class="sidebar-header">
         <div class="search-bar">
           <span class="search-ico">🔍</span>
-          <input type="text" id="convSearch" placeholder="Search customer, phone, tag...">
+          <input type="text" id="convSearch" placeholder="Search customer, phone, tag, intent...">
         </div>
         
         <!-- Pipeline Stage Filters -->
         <div class="stage-filters" id="stageFilters">
-          <button class="filter-tab active" data-stage="all">All</button>
+          <button class="filter-tab active" data-stage="all">All (3)</button>
           <button class="filter-tab" data-stage="Qualified">Qualified</button>
           <button class="filter-tab" data-stage="In Progress">In Progress</button>
           <button class="filter-tab" data-stage="Lead">New Leads</button>
@@ -83,7 +86,7 @@
       </div>
     </aside>
 
-    <!-- CENTER COLUMN: Active Chat & AI Copilot -->
+    <!-- CENTER COLUMN: Active Chat, Voice Notes & AI Copilot -->
     <main class="chat-workspace" id="chatWorkspace">
       
       <!-- Active Chat Header -->
@@ -91,7 +94,10 @@
         <div class="contact-active-meta">
           <div class="active-avatar" id="activeAvatar">AW</div>
           <div>
-            <h3 class="active-name" id="activeName">Alexander Wright</h3>
+            <div class="name-intent-row">
+              <h3 class="active-name" id="activeName">Alexander Wright</h3>
+              <span class="sentiment-pill" id="activeSentiment">🔥 High Intent</span>
+            </div>
             <div class="active-status-row">
               <span class="status-online"></span>
               <span class="active-company" id="activeCompany">Apex Tech Labs</span>
@@ -101,6 +107,9 @@
         </div>
 
         <div class="chat-header-actions">
+          <button class="btn-attach" id="attachFileBtn" title="Send Document/Proposal">
+            📎 Attach Doc
+          </button>
           <label class="toggle-autopilot" title="AI automatically responds to routine inquiries">
             <input type="checkbox" id="aiAutopilotToggle" checked>
             <span class="slider"></span>
@@ -123,10 +132,11 @@
             <button class="btn-intent" data-intent="call">📅 Schedule Call</button>
             <button class="btn-intent" data-intent="technical">⚙️ Tech Architecture</button>
             <button class="btn-intent" data-intent="general">💬 Quick Follow-up</button>
+            <button class="btn-intent" data-intent="transcribe">🎙️ Voice Note Reply</button>
           </div>
         </div>
         <div class="ai-suggestion-box" id="aiSuggestionBox">
-          <span class="suggestion-text" id="suggestionText">Click any intent above to generate an intelligent, context-aware reply for Alexander.</span>
+          <span class="suggestion-text" id="suggestionText">Click any intent above to generate an intelligent, context-aware reply.</span>
           <button class="btn-insert-suggestion" id="btnInsertSuggestion" style="display: none;">
             Insert into Input ↵
           </button>
@@ -136,6 +146,7 @@
       <!-- Chat Input Area -->
       <div class="chat-input-bar">
         <form id="sendMessageForm" class="message-form">
+          <button type="button" class="btn-quick-attach" id="quickDocBtn" title="Attach Proposal or PDF">📎</button>
           <input type="text" id="messageInput" placeholder="Type a message or use AI Copilot suggestion..." autocomplete="off">
           <button type="submit" class="btn-send">
             <span>Send</span> ➤
@@ -181,6 +192,10 @@
             <span class="intel-key">Phone</span>
             <span class="intel-val" id="intelPhone">+1 (555) 349-2810</span>
           </div>
+          <div class="intel-item">
+            <span class="intel-key">Lead Intent</span>
+            <span class="intel-val" style="color: var(--cyan);">Full Stack Dev</span>
+          </div>
         </div>
       </div>
 
@@ -201,6 +216,62 @@
       </div>
     </aside>
 
+  </div>
+
+  <!-- AI Automation Workflows Modal -->
+  <div class="modal-overlay" id="workflowsModal">
+    <div class="modal-card workflows-card">
+      <div class="modal-header">
+        <h2>⚡ AI Automation Workflows & Webhooks</h2>
+        <button class="btn-close" id="closeWorkflowsBtn">&times;</button>
+      </div>
+      <div class="workflows-list">
+        <!-- Workflow 1 -->
+        <div class="workflow-item">
+          <div class="wf-info">
+            <div class="wf-title-row">
+              <strong>🤖 AI Lead Auto-Qualifier</strong>
+              <span class="wf-status-badge active">Active</span>
+            </div>
+            <p>Automatically triggers when a new client messages on WhatsApp. Collects budget, tech stack, and timeline before routing to Mohd Rashid Ansari.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" checked>
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <!-- Workflow 2 -->
+        <div class="workflow-item">
+          <div class="wf-info">
+            <div class="wf-title-row">
+              <strong>🎙️ WhatsApp Voice Note Auto-Transcriber</strong>
+              <span class="wf-status-badge active">Active</span>
+            </div>
+            <p>Instantly converts incoming customer audio voice messages into structured English text and generates a 1-sentence executive summary.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" checked>
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <!-- Workflow 3 -->
+        <div class="workflow-item">
+          <div class="wf-info">
+            <div class="wf-title-row">
+              <strong>📄 Proposal & Deal Status Syncer</strong>
+              <span class="wf-status-badge active">Active</span>
+            </div>
+            <p>When pipeline stage moves to 'Closed/Won', automatically generates an onboarding link and sends proposal receipts via WhatsApp.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" checked>
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Broadcast Campaign Modal -->
@@ -233,6 +304,39 @@
           <button type="submit" class="btn-submit">Dispatch Automated Broadcast</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Document Attachment Modal -->
+  <div class="modal-overlay" id="attachModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📎 Send Document or Asset</h2>
+        <button class="btn-close" id="closeAttachBtn">&times;</button>
+      </div>
+      <div class="attach-options-grid">
+        <button class="attach-doc-btn" onclick="sendAttachment('📄 Technical Project Proposal - Full Stack Web App.pdf')">
+          <span class="doc-icon">📄</span>
+          <div>
+            <strong>Technical Proposal (PDF)</strong>
+            <small>Full Stack MERN Architecture & Scope</small>
+          </div>
+        </button>
+        <button class="attach-doc-btn" onclick="sendAttachment('📊 Interactive Wireframe & UI Mockup.png')">
+          <span class="doc-icon">📊</span>
+          <div>
+            <strong>UI/UX Design Mockup (PNG)</strong>
+            <small>Figma High-Fidelity Prototype</small>
+          </div>
+        </button>
+        <button class="attach-doc-btn" onclick="sendAttachment('💳 Commercial Quotation & Invoice Receipt.pdf')">
+          <span class="doc-icon">💳</span>
+          <div>
+            <strong>Commercial Quotation (PDF)</strong>
+            <small>Milestone Breakdown & Payment Schedule</small>
+          </div>
+        </button>
+      </div>
     </div>
   </div>
 
