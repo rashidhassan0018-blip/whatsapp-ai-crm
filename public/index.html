@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus WhatsApp AI CRM & Automation Hub</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top App Navigation -->
+  <header class="crm-topbar">
+    <div class="topbar-left">
+      <div class="crm-brand">
+        <span class="whatsapp-logo">💬</span>
+        <span class="brand-text">Nexus <strong>WhatsApp CRM</strong></span>
+        <span class="ai-badge">AI Automation Pro</span>
+      </div>
+    </div>
+
+    <!-- Quick Analytics Stats -->
+    <div class="topbar-metrics">
+      <div class="metric-pill">
+        <span class="metric-dot green"></span>
+        <span class="metric-title">Pipeline Value:</span>
+        <strong id="metricPipelineVal">$14,500</strong>
+      </div>
+      <div class="metric-pill">
+        <span class="metric-dot cyan"></span>
+        <span class="metric-title">AI Auto-Pilot:</span>
+        <strong id="metricAiRate">89.4% Active</strong>
+      </div>
+      <div class="metric-pill">
+        <span class="metric-dot purple"></span>
+        <span class="metric-title">Avg Response:</span>
+        <strong>&lt; 18s</strong>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn-broadcast" id="openBroadcastBtn">
+        📢 New Campaign Broadcast
+      </button>
+      <div class="user-pill">
+        <div class="avatar-sm">RA</div>
+        <div class="user-info">
+          <span class="uname">Mohd Rashid Ansari</span>
+          <span class="urole">Lead Full Stack & AI Developer</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-Column CRM Main Container -->
+  <div class="crm-main-container">
+    
+    <!-- LEFT COLUMN: Conversations & Leads List -->
+    <aside class="conversations-sidebar">
+      <div class="sidebar-header">
+        <div class="search-bar">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="convSearch" placeholder="Search customer, phone, tag...">
+        </div>
+        
+        <!-- Pipeline Stage Filters -->
+        <div class="stage-filters" id="stageFilters">
+          <button class="filter-tab active" data-stage="all">All</button>
+          <button class="filter-tab" data-stage="Qualified">Qualified</button>
+          <button class="filter-tab" data-stage="In Progress">In Progress</button>
+          <button class="filter-tab" data-stage="Lead">New Leads</button>
+        </div>
+      </div>
+
+      <!-- Conversations List -->
+      <div class="conversations-list" id="convList">
+        <!-- Injected dynamically -->
+      </div>
+    </aside>
+
+    <!-- CENTER COLUMN: Active Chat & AI Copilot -->
+    <main class="chat-workspace" id="chatWorkspace">
+      
+      <!-- Active Chat Header -->
+      <div class="chat-header" id="chatHeader">
+        <div class="contact-active-meta">
+          <div class="active-avatar" id="activeAvatar">AW</div>
+          <div>
+            <h3 class="active-name" id="activeName">Alexander Wright</h3>
+            <div class="active-status-row">
+              <span class="status-online"></span>
+              <span class="active-company" id="activeCompany">Apex Tech Labs</span>
+              <span class="active-phone" id="activePhone">+1 (555) 349-2810</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-header-actions">
+          <label class="toggle-autopilot" title="AI automatically responds to routine inquiries">
+            <input type="checkbox" id="aiAutopilotToggle" checked>
+            <span class="slider"></span>
+            <span class="toggle-label">⚡ AI Auto-Pilot</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Messages Feed -->
+      <div class="messages-feed" id="messagesFeed">
+        <!-- Injected dynamically -->
+      </div>
+
+      <!-- AI Copilot Suggestion Tray -->
+      <div class="ai-copilot-tray">
+        <div class="copilot-header">
+          <span class="copilot-title">✨ AI Copilot Smart Assistant:</span>
+          <div class="copilot-intents">
+            <button class="btn-intent" data-intent="quote">📄 Quote Proposal</button>
+            <button class="btn-intent" data-intent="call">📅 Schedule Call</button>
+            <button class="btn-intent" data-intent="technical">⚙️ Tech Architecture</button>
+            <button class="btn-intent" data-intent="general">💬 Quick Follow-up</button>
+          </div>
+        </div>
+        <div class="ai-suggestion-box" id="aiSuggestionBox">
+          <span class="suggestion-text" id="suggestionText">Click any intent above to generate an intelligent, context-aware reply for Alexander.</span>
+          <button class="btn-insert-suggestion" id="btnInsertSuggestion" style="display: none;">
+            Insert into Input ↵
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Input Area -->
+      <div class="chat-input-bar">
+        <form id="sendMessageForm" class="message-form">
+          <input type="text" id="messageInput" placeholder="Type a message or use AI Copilot suggestion..." autocomplete="off">
+          <button type="submit" class="btn-send">
+            <span>Send</span> ➤
+          </button>
+        </form>
+      </div>
+
+    </main>
+
+    <!-- RIGHT COLUMN: Customer CRM Intel & Deal Pipeline -->
+    <aside class="crm-intel-drawer">
+      <div class="drawer-section">
+        <h4 class="section-heading">Lead & Deal Status</h4>
+        <div class="deal-card">
+          <div class="deal-header">
+            <span class="deal-label">Estimated Deal Value</span>
+            <span class="deal-amount" id="intelDealVal">$4,800</span>
+          </div>
+          <div class="stage-selector-wrap">
+            <label for="leadStageSelect">Pipeline Stage:</label>
+            <select id="leadStageSelect">
+              <option value="Lead">New Lead</option>
+              <option value="Qualified" selected>Qualified Opportunity</option>
+              <option value="In Progress">Proposal In Progress</option>
+              <option value="Closed">Closed / Won</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h4 class="section-heading">Contact Details</h4>
+        <div class="intel-info-list">
+          <div class="intel-item">
+            <span class="intel-key">Company</span>
+            <span class="intel-val" id="intelCompany">Apex Tech Labs</span>
+          </div>
+          <div class="intel-item">
+            <span class="intel-key">Email</span>
+            <span class="intel-val" id="intelEmail">alexander@apextech.io</span>
+          </div>
+          <div class="intel-item">
+            <span class="intel-key">Phone</span>
+            <span class="intel-val" id="intelPhone">+1 (555) 349-2810</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h4 class="section-heading">Tags & Segments</h4>
+        <div class="tags-container" id="intelTags">
+          <span class="intel-tag">#WebDev</span>
+          <span class="intel-tag">#FullStack</span>
+          <span class="intel-tag">#Enterprise</span>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h4 class="section-heading">CRM Notes & Context</h4>
+        <textarea id="intelNotes" class="intel-notes-input" rows="4" placeholder="Add custom notes about this customer..."></textarea>
+        <button class="btn-save-notes" id="btnSaveNotes">Save Changes</button>
+        <div class="save-status" id="saveStatus"></div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Broadcast Campaign Modal -->
+  <div class="modal-overlay" id="broadcastModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📢 Create Automated WhatsApp Broadcast</h2>
+        <button class="btn-close" id="closeBroadcastBtn">&times;</button>
+      </div>
+      <form id="broadcastForm">
+        <div class="form-group">
+          <label for="bcTitle">Campaign Name *</label>
+          <input type="text" id="bcTitle" required placeholder="e.g. Q4 Web Development & AI Solutions Offer">
+        </div>
+        <div class="form-group">
+          <label for="bcTag">Target Audience Tag</label>
+          <select id="bcTag">
+            <option value="all">All WhatsApp Leads (Broadcast to Everyone)</option>
+            <option value="#WebDev">#WebDev Tagged Contacts</option>
+            <option value="#ECommerce">#ECommerce Tagged Contacts</option>
+            <option value="#AIAutomation">#AIAutomation Tagged Contacts</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bcTemplate">WhatsApp Message Template *</label>
+          <textarea id="bcTemplate" rows="4" required placeholder="Hi {{name}}! We are offering a specialized technical sprint for modern web apps this month. Let us know if you'd like to schedule a review!"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelBroadcastBtn">Cancel</button>
+          <button type="submit" class="btn-submit">Dispatch Automated Broadcast</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

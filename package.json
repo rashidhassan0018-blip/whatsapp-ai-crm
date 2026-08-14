@@ -1,0 +1,26 @@
+{
+  "name": "whatsapp-ai-crm",
+  "version": "1.0.0",
+  "description": "Full Stack WhatsApp CRM & AI Automation Tool with Automated Lead Pipelines and AI Copilot by Mohd Rashid Ansari",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "whatsapp-crm",
+    "ai-automation",
+    "crm",
+    "nodejs",
+    "express",
+    "fullstack",
+    "chatbot",
+    "lead-generation"
+  ],
+  "author": "Mohd Rashid Ansari <rashidhassan0018@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}
